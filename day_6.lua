@@ -1,20 +1,35 @@
 local problems = {}
 local operators = {}
 
+local lines = {}
 for line in io.lines("day_6_input.txt") do
-    local problem = 1
-    for token in string.gmatch(line, "%d+") do
-        if problem > #problems then
+    table.insert(lines, line)
+end
+
+local operator_line = lines[#lines]
+table.remove(lines, #lines)
+
+operator_line = string.reverse(operator_line)
+for operator in string.gmatch(operator_line, "[%*%+]") do
+    table.insert(operators, operator)
+end
+
+local problem_index = 1
+
+for col=string.len(lines[1]),1,-1 do
+    local rotated_line = ""
+    for row=1,#lines do
+        rotated_line = rotated_line .. string.sub(lines[row],col,col)
+    end
+    if not string.match(rotated_line, "%d+") then
+        problem_index = problem_index + 1
+    else
+        if problem_index > #problems then
             table.insert(problems, {})
         end
-        table.insert(problems[problem], token)
-        problem = problem + 1
-    end
-
-    local operator = 1
-    for token in string.gmatch(line, "[%*%+]") do
-        table.insert(operators, token)
-        operator = operator + 1
+        for coefficient in string.gmatch(rotated_line, "%d+") do
+            table.insert(problems[problem_index], tonumber(coefficient))
+        end
     end
 end
 
